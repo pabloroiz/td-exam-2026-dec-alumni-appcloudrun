@@ -6,8 +6,8 @@ on:
       - main
 
 env:
-  PROJECT_ID: [placeholder]
-  IMAGE_NAME: [placeholder]
+  PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  IMAGE_NAME: gcr.io/imat-td-2026-202307608/image
 
 jobs:
   deploy:
@@ -26,21 +26,21 @@ jobs:
 
     - name: Build and push Docker image
       run: |
-        docker build -t [placeholder] .
-        docker build -t [placeholder] .
-        docker push [placeholder]
-        docker push [placeholder]
+        docker build -t $IMAGE_NAME_API:$GITHUB_SHA .
+        docker build -t $IMAGE_NAME_API:latest .
+        docker push $IMAGE_NAME_API:$GITHUB_SHA
+        docker push $IMAGE_NAME_API:latest
 
     - name: Deploy to Cloud Run
       env:
         SERVICE_NAME: python-appcloudrun
         REGION: us-central1
       run: |
-        gcloud run deploy [placeholder] \
-            --image=[placeholder] \
-            --region=[placeholder] \
-            --platform=[placeholder] \
+        gcloud run deploy python-appcloudrun \
+            --image=gcr.io/imat-td-2026-202307608/image:latest \
+            --region=us-central1 \
+            --platform=gcloud \
             --allow-unauthenticated \
-            --port=[placeholder] \
-            --set-env-vars [placeholder] \
+            --port=8080 \
+            --set-env-vars 2.0-pablo \
             --memory 256Mi
